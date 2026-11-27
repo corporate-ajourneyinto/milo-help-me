@@ -92,15 +92,35 @@ jobs:
           CERT_PATH=$RUNNER_TEMP/dist_cert.p12
           PROFILE_PATH=$RUNNER_TEMP/milo_appstore.mobileprovision
 
-          echo "$APPLE_CERTIFICATE_BASE64" | base64 --decode > "$CERT_PATH"
-          echo "$APPLE_PROVISIONING_PROFILE_BASE64" | base64 --decode > "$PROFILE_PATH"
+          # Zeilenumbrüche/Leerzeichen aus Windows-Copy-Paste sicher entfernen
+          CERT_PASS=$(printf '%s' "$APPLE_CERTIFICATE_PASSWORD" | tr -d '\r\n')
+          TEAM_ID_CLEAN=$(printf '%s' "$APPLE_TEAM_ID" | tr -d '[:space:]')
+          ASC_KEY_CLEAN=$(printf '%s' "$ASC_KEY_ID" | tr -d '[:space:]')
+          ASC_ISSUER_CLEAN=$(printf '%s' "$ASC_ISSUER_ID" | tr -d '[:space:]')
+
+          printf '%s' "$APPLE_CERTIFICATE_BASE64" | tr -d '[:space:]' | base64 --decode > "$CERT_PATH"
+          printf '%s' "$APPLE_PROVISIONING_PROFILE_BASE64" | tr -d '[:space:]' | base64 --decode > "$PROFILE_PATH"
 
           security create-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
           security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
           security unlock-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
-          security import "$CERT_PATH" -P "$APPLE_CERTIFICATE_PASSWORD" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+
+          # Direktimport versuchen; bei OpenSSL-3-PKCS12-Inkompatibilität mit macOS-LibreSSL neu verpacken
+          if ! security import "$CERT_PATH" -P "$CERT_PASS" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"; then
+            echo "Re-encoding PKCS12 with macOS /usr/bin/openssl for SecKeychainItemImport..."
+            PEM_BUNDLE="$RUNNER_TEMP/cert_bundle.pem"
+            CERT_MACOS="$RUNNER_TEMP/dist_cert_macos.p12"
+            if ! /usr/bin/openssl pkcs12 -in "$CERT_PATH" -nodes -passin "pass:$CERT_PASS" -out "$PEM_BUNDLE" 2>/dev/null; then
+              # Fallback über Homebrew OpenSSL 3 falls vorhanden
+              $(brew --prefix openssl@3 2>/dev/null || echo /usr/local/opt/openssl@3)/bin/openssl pkcs12 -in "$CERT_PATH" -nodes -passin "pass:$CERT_PASS" -out "$PEM_BUNDLE"
+            fi
+            /usr/bin/openssl pkcs12 -export -in "$PEM_BUNDLE" -out "$CERT_MACOS" -passout "pass:$CERT_PASS"
+            security import "$CERT_MACOS" -P "$CERT_PASS" -A -t cert -f pkcs12 -k "$KEYCHAIN_PATH"
+          fi
+
           security list-keychain -d user -s "$KEYCHAIN_PATH"
           security set-key-partition-list -S apple-tool:,apple: -k "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
+          security find-identity -v -p codesigning "$KEYCHAIN_PATH"
 
           # 3. Provisioning Profile installieren & Namen/UUID auslesen
           PROFILE_UUID=$(/usr/libexec/PlistBuddy -c 'Print :UUID' /dev/stdin <<< "$(security cms -D -i "$PROFILE_PATH")")
@@ -124,7 +144,7 @@ jobs:
             -archivePath "$RUNNER_TEMP/MiloHelpMe.xcarchive" \
             PRODUCT_BUNDLE_IDENTIFIER="$IOS_BUNDLE_ID" \
             CURRENT_PROJECT_VERSION="$BUILD_NUM" \
-            DEVELOPMENT_TEAM="$APPLE_TEAM_ID" \
+            DEVELOPMENT_TEAM="$TEAM_ID_CLEAN" \
             CODE_SIGN_STYLE=Manual \
             CODE_SIGN_IDENTITY="Apple Distribution" \
             PROVISIONING_PROFILE_SPECIFIER="$PROFILE_NAME" \
@@ -141,7 +161,7 @@ jobs:
             <key>signingStyle</key>
             <string>manual</string>
             <key>teamID</key>
-            <string>${APPLE_TEAM_ID}</string>
+            <string>${TEAM_ID_CLEAN}</string>
             <key>provisioningProfiles</key>
             <dict>
               <key>${IOS_BUNDLE_ID}</key>
@@ -158,14 +178,14 @@ jobs:
 
           # 7. Direkt zu App Store Connect / TestFlight hochladen
           mkdir -p "$HOME/.appstoreconnect/private_keys"
-          echo "$ASC_API_KEY_BASE64" | base64 --decode > "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_ID}.p8"
+          printf '%s' "$ASC_API_KEY_BASE64" | tr -d '[:space:]' | base64 --decode > "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_CLEAN}.p8"
 
           IPA_FILE=$(find "$RUNNER_TEMP/export" -name "*.ipa" | head -n 1)
           xcrun altool --upload-app \
             -f "$IPA_FILE" \
             -t ios \
-            --apiKey "$ASC_KEY_ID" \
-            --apiIssuer "$ASC_ISSUER_ID"
+            --apiKey "$ASC_KEY_CLEAN" \
+            --apiIssuer "$ASC_ISSUER_CLEAN"
 
       - name: Signierte .ipa als Workflow-Artifact sichern
         if: ${{ inputs.mode == 'testflight' }}
