@@ -1,0 +1,59 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --font-body: "Atkinson Hyperlegible", system-ui, -apple-system, sans-serif;
+    --font-display: "Plus Jakarta Sans", "Atkinson Hyperlegible", system-ui, sans-serif;
+    --brand-primary: #8D72CE;
+    --brand-primary-hover: #7A5EC0;
+    --brand-primary-deep: #6B4FB3;
+    --brand-warm: #F4B070;
+    --brand-warm-deep: #D98F4A;
+    --brand-text: #43535A;
+    --brand-bg: #F8F7F4;
+  }
+
+  html, body {
+    font-family: var(--font-body);
+    background-color: var(--brand-bg);
+    color: var(--brand-text);
+    -webkit-tap-highlight-color: transparent;
+    scroll-behavior: smooth;
+    overflow-x: hidden;
+    max-width: 100vw;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: var(--font-display);
+    text-wrap: balance;
+  }
+
+  button, a, input, textarea, select {
+    font-family: inherit;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible {
+    outline: 4px solid #F4B070;
+    outline-offset: 3px;
+  }
+}
+
+.senior-tactile {
+  transition: transform 140ms cubic-bezier(0.16, 1, 0.3, 1), background-color 140ms ease, border-color 140ms ease;
+}
+
+.senior-tactile:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .senior-tactile,
+  * {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
+}

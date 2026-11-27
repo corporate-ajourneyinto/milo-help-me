@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Milo Help.me</string>
+    <string name="title_activity_main">Milo Help.me</string>
+    <string name="package_name">milohelpme.apk</string>
+    <string name="custom_url_scheme">milohelpme.apk</string>
+</resources>

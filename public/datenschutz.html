@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="de">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Datenschutz &amp; Offenlegung – Milo Help.me</title>
+    <style>
+      :root {
+        --bg: #f8f7f4;
+        --surface: #ffffff;
+        --text: #43535a;
+        --muted: #5d6e75;
+        --primary: #8d72ce;
+        --warm: #f4b070;
+        --border: #ddd8ce;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        background: var(--bg);
+        color: var(--text);
+        line-height: 1.65;
+        padding: 24px 16px 48px;
+      }
+      main {
+        max-width: 820px;
+        margin: 0 auto;
+        background: var(--surface);
+        border: 2px solid var(--border);
+        border-radius: 24px;
+        padding: 28px 24px;
+      }
+      h1 {
+        margin-top: 0;
+        font-size: 1.9rem;
+        color: var(--text);
+      }
+      h2 {
+        margin-top: 2rem;
+        font-size: 1.35rem;
+        color: var(--primary);
+        border-bottom: 2px solid var(--border);
+        padding-bottom: 6px;
+      }
+      .badge {
+        display: inline-block;
+        background: #f3effb;
+        color: #6b4fb3;
+        border: 1px solid var(--primary);
+        border-radius: 999px;
+        padding: 4px 12px;
+        font-weight: 700;
+        font-size: 0.9rem;
+        margin-bottom: 12px;
+      }
+      .callout {
+        background: #fef5ec;
+        border: 2px solid var(--warm);
+        border-radius: 16px;
+        padding: 16px 18px;
+        margin: 16px 0;
+        font-weight: 600;
+      }
+      ul { padding-left: 20px; }
+      li { margin-bottom: 8px; }
+      table {
+        width: 100%;
+        border-collapse: collapse;
+        margin: 16px 0;
+        font-size: 0.95rem;
+      }
+      th, td {
+        border: 1px solid var(--border);
+        padding: 10px 12px;
+        text-align: left;
+        vertical-align: top;
+      }
+      th { background: #f3effb; }
+      footer {
+        margin-top: 2rem;
+        padding-top: 1rem;
+        border-top: 1px solid var(--border);
+        color: var(--muted);
+        font-size: 0.9rem;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <div class="badge">Milo Help.me · Paketname: milohelpme.apk</div>
+      <h1>Datenschutzerklärung &amp; Offenlegung</h1>
+      <p><strong>Stand:</strong> November 2026</p>
+
+      <div class="callout">
+        Milo Help.me benötigt kein Benutzerkonto, enthält keine Werbung und kein Tracking.
+        Persönliche Daten wie Kontakte, Notfallpass, Kalender, Einkaufslisten, Notizen, Fotos und
+        Schrittzahlen bleiben grundsätzlich lokal auf Ihrem Smartphone.
+      </div>
+
+      <h2>1. Verantwortliche Stelle</h2>
+      <p>
+        <strong>[Vor- und Nachname / Firma eintragen]</strong><br />
+        [Straße und Hausnummer]<br />
+        [PLZ und Ort]<br />
+        E-Mail: <a href="mailto:datenschutz@milohelp.me">[datenschutz@milohelp.me]</a>
+      </p>
+
+      <h2>2. Deutliche Offenlegung der App-Berechtigungen</h2>
+      <table>
+        <thead>
+          <tr>
+            <th>Berechtigung</th>
+            <th>Zweck</th>
+            <th>Verarbeitung</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Standort (GPS)</strong></td>
+            <td>Anzeige der aktuellen Adresse („Wo bin ich?“), lokales Wetter und optionales Teilen per SMS an Angehörige.</td>
+            <td>Nur bei aktiver Nutzung über HTTPS an Open-Meteo (Wetter) bzw. OpenStreetMap Nominatim (Adresse). Kein Hintergrund-Tracking.</td>
+          </tr>
+          <tr>
+            <td><strong>Kamera &amp; Blitz-LED</strong></td>
+            <td>Familienfotos, digitale Lupe, Taschenlampe sowie Briefe/Packungen im Milo KI-Helfer vorlesen.</td>
+            <td>Kamera/Lupe arbeiten rein lokal. Ein Foto wird nur nach aktivem Tippen im KI-Helfer verschlüsselt zur Texterklärung übertragen und nicht gespeichert.</td>
+          </tr>
+          <tr>
+            <td><strong>Mikrofon</strong></td>
+            <td>Spracheingabe für Einkaufsliste, Notizen, Milo KI-Helfer und Memory-Gespräche.</td>
+            <td>Nur nach aktivem Tippen auf die Mikrofon-Taste. Keine Hintergrund-Aufnahme.</td>
+          </tr>
+          <tr>
+            <td><strong>Körperliche Aktivität (Schrittzähler)</strong></td>
+            <td>Tages-Schrittzähler im Bereich „Gesundheit &amp; Wohlfühlen“.</td>
+            <td>Ausschließlich lokal auf dem Gerät gespeichert; keine Server-Übertragung.</td>
+          </tr>
+          <tr>
+            <td><strong>Installierte Apps (Launcher)</strong></td>
+            <td>Angehörige können 2–6 vertraute Apps (z. B. WhatsApp) als große Kacheln freigeben.</td>
+            <td>Ausschließlich lokal gelesen; niemals an Server übermittelt.</td>
+          </tr>
+        </tbody>
+      </table>
+
+      <h2>3. Optionale Online-Dienste &amp; Verschlüsselung</h2>
+      <ul>
+        <li><strong>Milo KI-Helfer, Memory &amp; Fernhilfe:</strong> Verschlüsselte HTTPS/WSS-Verbindung zum Milo-Backend (Google Cloud Run, Europa) und zur Google Gemini API. Es werden keine dauerhaften Nutzerprofile gespeichert.</li>
+        <li><strong>Live-Wetter:</strong> Abruf über Open-Meteo (<code>https://api.open-meteo.com</code>) ohne Nutzerkonto.</li>
+        <li><strong>Internet-Radio:</strong> Direkter HTTPS-Abruf der ausgewählten öffentlich-rechtlichen Sender (Deutschlandfunk, BR, WDR, NDR).</li>
+      </ul>
+
+      <h2>4. Datenlöschung &amp; Ihre Rechte</h2>
+      <p>
+        Alle lokal gespeicherten Daten können jederzeit direkt in der App unter
+        <strong>Einrichten (Angehörige) → Übersicht → Auf Standard zurücksetzen</strong> oder durch
+        Deinstallation der App vollständig gelöscht werden. Sie haben jederzeit das Recht auf
+        Auskunft, Berichtigung und Löschung gemäß DSGVO / Schweizer DSG.
+      </p>
+
+      <footer>
+        Milo Help.me – Senioren-Launcher · Paketname: <code>milohelpme.apk</code> · Alle Open-Source-Lizenzen (React, Capacitor, Tailwind CSS, Lucide, Express, Google GenAI SDK, AndroidX) stehen unter MIT / ISC / Apache-2.0.
+      </footer>
+    </main>
+  </body>
+</html>
