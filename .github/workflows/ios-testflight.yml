@@ -25,7 +25,7 @@ on:
       - 'package.json'
 
 env:
-  IOS_BUNDLE_ID: me.milohelp.app
+  IOS_BUNDLE_ID: me.milo.help
   VITE_BACKEND_URL: ${{ vars.VITE_BACKEND_URL || 'https://ais-pre-saornn2yzlsnsgcphnoxcp-272021606316.europe-west2.run.app' }}
 
 jobs:

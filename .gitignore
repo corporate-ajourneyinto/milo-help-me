@@ -9,6 +9,12 @@ coverage/
 *.jks
 *.keystore
 *.p12
+*.cer
+*.key
+*.p8
+*.mobileprovision
+*.certSigningRequest
 android/keystore.properties
 android/keystore/
+ios/signing/
 .antigravity/
