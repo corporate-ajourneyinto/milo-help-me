@@ -77,7 +77,7 @@ public class NativeDevicePlugin: CAPPlugin, CAPBridgedPlugin, CLLocationManagerD
     deinit {
         pathMonitor.cancel()
         stopFindRingInternal()
-        setTorchInternal(enabled: false)
+        _ = setTorchInternal(enabled: false)
     }
 
     // MARK: - Device Status & Brightness

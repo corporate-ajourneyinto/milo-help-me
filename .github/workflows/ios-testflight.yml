@@ -12,13 +12,14 @@ on:
           - testflight
           - verify
       runner:
-        description: 'Cloud-Mac Runner (bei Engpass wechseln)'
+        description: 'Cloud-Mac Runner (Xcode 26+ für App Store Connect)'
         required: true
         default: 'macos-15-intel'
         type: choice
         options:
           - macos-15-intel
-          - macos-14
+          - macos-26
+          - macos-26-intel
           - macos-15
       build_number:
         description: 'Optional: iOS Build-Nummer (leer = GitHub Run-Nummer)'
@@ -37,6 +38,36 @@ jobs:
     steps:
       - name: Repository auschecken
         uses: actions/checkout@v4
+
+      - name: Neuestes Xcode (Xcode 26+ / iOS 26+ SDK) auswählen
+        run: |
+          BEST_XCODE=$(python3 - <<'PYEOF'
+          import glob, os, plistlib
+          found = []
+          for app in glob.glob("/Applications/Xcode*.app"):
+              if os.path.islink(app):
+                  continue
+              plist_path = os.path.join(app, "Contents", "Info.plist")
+              if not os.path.exists(plist_path):
+                  continue
+              with open(plist_path, "rb") as f:
+                  info = plistlib.load(f)
+              ver = str(info.get("CFBundleShortVersionString", "0"))
+              parts = tuple(int(p) for p in ver.split(".") if p.isdigit())
+              found.append((parts, ver, app))
+          found.sort()
+          for _, ver, app in found:
+              print(f"Found Xcode {ver}: {app}", file=__import__("sys").stderr)
+          if found:
+              print(found[-1][2])
+          PYEOF
+          )
+          if [ -n "$BEST_XCODE" ]; then
+            echo "Aktiviere $BEST_XCODE"
+            sudo xcode-select -s "$BEST_XCODE/Contents/Developer"
+          fi
+          xcodebuild -version
+          xcodebuild -showsdks | grep -E "iphoneos|iphonesimulator" || true
 
       - name: Node.js 22 einrichten
         uses: actions/setup-node@v4
