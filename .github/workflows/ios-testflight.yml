@@ -6,23 +6,24 @@ on:
       mode:
         description: 'Build-Modus wählen'
         required: true
-        default: 'verify'
+        default: 'testflight'
         type: choice
         options:
-          - verify
           - testflight
+          - verify
+      runner:
+        description: 'Cloud-Mac Runner (bei Engpass wechseln)'
+        required: true
+        default: 'macos-15-intel'
+        type: choice
+        options:
+          - macos-15-intel
+          - macos-14
+          - macos-15
       build_number:
         description: 'Optional: iOS Build-Nummer (leer = GitHub Run-Nummer)'
         required: false
         default: ''
-  push:
-    branches:
-      - main
-    paths:
-      - 'src/**'
-      - 'ios/**'
-      - 'capacitor.config.ts'
-      - 'package.json'
 
 env:
   IOS_BUNDLE_ID: me.milo.help
@@ -30,8 +31,8 @@ env:
 
 jobs:
   build-ios:
-    name: Build Milo Help.me iOS (${{ inputs.mode || 'verify' }})
-    runs-on: macos-15
+    name: Build Milo Help.me iOS (${{ inputs.mode || 'testflight' }})
+    runs-on: ${{ inputs.runner || 'macos-15-intel' }}
 
     steps:
       - name: Repository auschecken
