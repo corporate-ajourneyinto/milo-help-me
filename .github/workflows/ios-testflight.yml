@@ -92,14 +92,23 @@ jobs:
           CERT_PATH=$RUNNER_TEMP/dist_cert.p12
           PROFILE_PATH=$RUNNER_TEMP/milo_appstore.mobileprovision
 
-          # Zeilenumbrüche/Leerzeichen aus Windows-Copy-Paste sicher entfernen
+          # Zeilenumbrüche/Leerzeichen sicher entfernen & per python3 verlustfrei Base64 decodieren
           CERT_PASS=$(printf '%s' "$APPLE_CERTIFICATE_PASSWORD" | tr -d '\r\n')
           TEAM_ID_CLEAN=$(printf '%s' "$APPLE_TEAM_ID" | tr -d '[:space:]')
           ASC_KEY_CLEAN=$(printf '%s' "$ASC_KEY_ID" | tr -d '[:space:]')
           ASC_ISSUER_CLEAN=$(printf '%s' "$ASC_ISSUER_ID" | tr -d '[:space:]')
 
-          printf '%s' "$APPLE_CERTIFICATE_BASE64" | tr -d '[:space:]' | base64 --decode > "$CERT_PATH"
-          printf '%s' "$APPLE_PROVISIONING_PROFILE_BASE64" | tr -d '[:space:]' | base64 --decode > "$PROFILE_PATH"
+          python3 - "$CERT_PATH" "$PROFILE_PATH" <<'PYEOF'
+          import base64, os, sys
+          def decode_env(var_name, out_path):
+              raw = "".join(os.environ[var_name].split())
+              data = base64.b64decode(raw)
+              with open(out_path, "wb") as f:
+                  f.write(data)
+              print(f"Decoded {var_name}: {len(raw)} b64 chars -> {len(data)} bytes")
+          decode_env("APPLE_CERTIFICATE_BASE64", sys.argv[1])
+          decode_env("APPLE_PROVISIONING_PROFILE_BASE64", sys.argv[2])
+          PYEOF
 
           security create-keychain -p "$KEYCHAIN_PASS" "$KEYCHAIN_PATH"
           security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
@@ -150,9 +159,11 @@ jobs:
             PROVISIONING_PROFILE_SPECIFIER="$PROFILE_NAME" \
             archive
 
-          # 6. ExportOptions.plist erzeugen & .ipa exportieren
-          cat > "$RUNNER_TEMP/ExportOptions.plist" <<EOF
-          <?xml version="1.0" encoding="UTF-8"?>
+          # 6. ExportOptions.plist (ohne führende Leerzeichen vor <?xml) erzeugen & .ipa exportieren
+          python3 - "$RUNNER_TEMP/ExportOptions.plist" "$TEAM_ID_CLEAN" "$IOS_BUNDLE_ID" "$PROFILE_NAME" <<'PYEOF'
+          import sys
+          out_path, team_id, bundle_id, profile_name = sys.argv[1:5]
+          xml = f"""<?xml version="1.0" encoding="UTF-8"?>
           <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
           <plist version="1.0">
           <dict>
@@ -161,15 +172,18 @@ jobs:
             <key>signingStyle</key>
             <string>manual</string>
             <key>teamID</key>
-            <string>${TEAM_ID_CLEAN}</string>
+            <string>{team_id}</string>
             <key>provisioningProfiles</key>
             <dict>
-              <key>${IOS_BUNDLE_ID}</key>
-              <string>${PROFILE_NAME}</string>
+              <key>{bundle_id}</key>
+              <string>{profile_name}</string>
             </dict>
           </dict>
           </plist>
-          EOF
+          """
+          with open(out_path, "w", encoding="utf-8") as f:
+              f.write("\n".join(line.lstrip() for line in xml.splitlines()) + "\n")
+          PYEOF
 
           xcodebuild -exportArchive \
             -archivePath "$RUNNER_TEMP/MiloHelpMe.xcarchive" \
@@ -178,7 +192,15 @@ jobs:
 
           # 7. Direkt zu App Store Connect / TestFlight hochladen
           mkdir -p "$HOME/.appstoreconnect/private_keys"
-          printf '%s' "$ASC_API_KEY_BASE64" | tr -d '[:space:]' | base64 --decode > "$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_CLEAN}.p8"
+          P8_PATH="$HOME/.appstoreconnect/private_keys/AuthKey_${ASC_KEY_CLEAN}.p8"
+          python3 - "$P8_PATH" <<'PYEOF'
+          import base64, os, sys
+          raw = "".join(os.environ["ASC_API_KEY_BASE64"].split())
+          data = base64.b64decode(raw)
+          with open(sys.argv[1], "wb") as f:
+              f.write(data)
+          print(f"Decoded ASC_API_KEY_BASE64: {len(data)} bytes")
+          PYEOF
 
           IPA_FILE=$(find "$RUNNER_TEMP/export" -name "*.ipa" | head -n 1)
           xcrun altool --upload-app \
